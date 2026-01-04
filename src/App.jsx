@@ -1,3 +1,22 @@
+// 스토리지 유틸리티 추가 (import 문 아래, export default 위에)
+const storage = {
+  async get(key) {
+    if (typeof window.storage !== 'undefined') {
+      return await storage.get(key);
+    }
+    const value = localStorage.getItem(key);
+    return value ? { key, value } : null;
+  },
+  
+  async set(key, value) {
+    if (typeof window.storage !== 'undefined') {
+      return await storage.set(key, value);
+    }
+    localStorage.setItem(key, value);
+    return { key, value };
+  }
+};
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Music, Search, Play, Pause, Plus, Trash2, LogOut, User } from 'lucide-react';
 
@@ -93,14 +112,14 @@ export default function PianoPracticeApp() {
     e.preventDefault();
     
     try {
-      const userData = await window.storage.get(`user:${loginForm.username}`);
+      const userData = await storage.get(`user:${loginForm.username}`);
       
       if (isRegistering) {
         if (userData) {
           alert('이미 존재하는 사용자입니다.');
           return;
         }
-        await window.storage.set(`user:${loginForm.username}`, JSON.stringify({
+        await storage.set(`user:${loginForm.username}`, JSON.stringify({
           password: loginForm.password,
           practicingPieces: [],
           completedPieces: []
@@ -123,7 +142,7 @@ export default function PianoPracticeApp() {
       }
     } catch (error) {
       if (isRegistering) {
-        await window.storage.set(`user:${loginForm.username}`, JSON.stringify({
+        await storage.set(`user:${loginForm.username}`, JSON.stringify({
           password: loginForm.password,
           practicingPieces: [],
           completedPieces: []
@@ -149,11 +168,11 @@ export default function PianoPracticeApp() {
     if (!currentUser) return;
     
     try {
-      const userData = await window.storage.get(`user:${currentUser}`);
+      const userData = await storage.get(`user:${currentUser}`);
       const user = JSON.parse(userData.value);
       user.practicingPieces = practicing;
       user.completedPieces = completed;
-      await window.storage.set(`user:${currentUser}`, JSON.stringify(user));
+      await storage.set(`user:${currentUser}`, JSON.stringify(user));
     } catch (error) {
       console.error('데이터 저장 실패:', error);
     }
